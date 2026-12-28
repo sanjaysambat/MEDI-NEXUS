@@ -1,0 +1,351 @@
+:root {
+  --bg-1: #020817;
+  --bg-2: #071426;
+  --panel: rgba(15, 23, 42, 0.72);
+  --cyan: #67e8f9;
+  --blue: #38bdf8;
+  --violet: #8b5cf6;
+  --teal: #2dd4bf;
+  --text: #e6f9ff;
+  --muted: rgba(191, 219, 254, 0.75);
+  --ring: rgba(125, 211, 252, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(circle at center, #0f172a 0%, var(--bg-1) 38%, var(--bg-2) 100%);
+  color: var(--text);
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.scene {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(2, 6, 23, 0.92), rgba(7, 20, 38, 0.96)),
+    radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.18), transparent 24%),
+    radial-gradient(circle at 70% 65%, rgba(45, 212, 191, 0.12), transparent 20%);
+  animation: sceneGlow 8s ease-in-out infinite alternate;
+}
+
+.bg-glow {
+  position: absolute;
+  width: 42rem;
+  height: 42rem;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.28;
+}
+
+.bg-glow--one {
+  top: -12rem;
+  left: -10rem;
+  background: rgba(56, 189, 248, 0.7);
+}
+
+.bg-glow--two {
+  right: -12rem;
+  bottom: -12rem;
+  background: rgba(139, 92, 246, 0.6);
+}
+
+.particle-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(103, 232, 249, 0.8);
+  box-shadow: 0 0 12px rgba(103, 232, 249, 0.9);
+  animation: floatParticle 6s ease-in-out infinite;
+}
+
+.hud {
+  position: absolute;
+  top: 2.2rem;
+  left: 2.2rem;
+  right: 2.2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 2;
+  letter-spacing: 0.22rem;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.hud__label {
+  font-weight: 700;
+}
+
+.hud__status {
+  color: var(--cyan);
+}
+
+.intro-panel {
+  position: relative;
+  z-index: 1;
+  width: min(92vw, 760px);
+  height: min(74vh, 560px);
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 2rem;
+  background: rgba(15, 23, 42, 0.38);
+  box-shadow: 0 0 0 1px rgba(103, 232, 249, 0.08), 0 30px 80px rgba(2, 6, 23, 0.75);
+  backdrop-filter: blur(8px);
+}
+
+.orbital-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--ring);
+  animation: orbit 22s linear infinite;
+  box-shadow: inset 0 0 18px rgba(103, 232, 249, 0.1), 0 0 24px rgba(56, 189, 248, 0.12);
+}
+
+.orbital-ring--outer {
+  width: min(55vw, 420px);
+  height: min(55vw, 420px);
+}
+
+.orbital-ring--inner {
+  width: min(36vw, 290px);
+  height: min(36vw, 290px);
+  animation-direction: reverse;
+  animation-duration: 16s;
+  border-color: rgba(45, 212, 191, 0.35);
+}
+
+.logo-core {
+  position: relative;
+  width: 10rem;
+  height: 10rem;
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.75rem;
+  animation: floatLogo 4s ease-in-out infinite;
+}
+
+.logo-core__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(103, 232, 249, 0.4), rgba(56, 189, 248, 0.12) 30%, transparent 72%);
+  animation: pulse 2.6s ease-in-out infinite;
+}
+
+.logo-core__mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  border: 1px solid rgba(103, 232, 249, 0.7);
+  border-radius: 1.3rem;
+  background: rgba(7, 15, 28, 0.72);
+  color: var(--cyan);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.15rem;
+  box-shadow: 0 0 30px rgba(56, 189, 248, 0.24), inset 0 0 18px rgba(103, 232, 249, 0.15);
+  animation: markGlow 2.2s ease-in-out infinite alternate;
+}
+
+.brand-block {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  animation: fadeUp 0.9s ease-out both;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.42rem;
+  color: rgba(191, 219, 254, 0.8);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 5vw, 4.8rem);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+
+h1 span {
+  color: var(--cyan);
+}
+
+.tagline {
+  margin: 0.8rem 0 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.28rem;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.progress-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 3rem;
+  width: min(72%, 500px);
+  transform: translateX(-50%);
+}
+
+.progress-bar {
+  width: 100%;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+  border: 1px solid rgba(125, 211, 252, 0.18);
+}
+
+.progress-bar__fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--teal), var(--cyan), var(--blue), var(--violet));
+  box-shadow: 0 0 16px rgba(103, 232, 249, 0.7);
+  transition: width 0.3s ease;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.8rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.18rem;
+  text-transform: uppercase;
+  color: rgba(191, 219, 254, 0.8);
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08);
+  }
+  to {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes floatParticle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate3d(18px, -24px, 0) scale(1.35);
+    opacity: 1;
+  }
+}
+
+@keyframes sceneGlow {
+  0% {
+    filter: brightness(0.96) saturate(1);
+  }
+  100% {
+    filter: brightness(1.08) saturate(1.15);
+  }
+}
+
+@keyframes floatLogo {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.03);
+  }
+}
+
+@keyframes markGlow {
+  0% {
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.18), inset 0 0 16px rgba(103, 232, 249, 0.08);
+    transform: scale(0.98);
+  }
+  100% {
+    box-shadow: 0 0 32px rgba(56, 189, 248, 0.32), inset 0 0 20px rgba(103, 232, 249, 0.18);
+    transform: scale(1.03);
+  }
+}
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@media (max-width: 640px) {
+  .hud {
+    left: 1rem;
+    right: 1rem;
+    top: 1rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.12rem;
+  }
+
+  .intro-panel {
+    height: min(72vh, 480px);
+  }
+
+  .logo-core {
+    width: 8rem;
+    height: 8rem;
+  }
+
+  .logo-core__mark {
+    width: 5rem;
+    height: 5rem;
+    font-size: 1.5rem;
+  }
+
+  .progress-wrap {
+    width: 82%;
+    bottom: 2rem;
+  }
+
+  .progress-meta {
+    letter-spacing: 0.08rem;
+    font-size: 0.6rem;
+  }
+}

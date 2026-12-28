@@ -1,0 +1,98 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap");
+
+:root {
+  color-scheme: dark;
+  font-family: Manrope, "Segoe UI", sans-serif;
+  background: #050b18;
+  color: #e9f4ff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+html, body { width: 100%; min-width: 320px; min-height: 100%; margin: 0; }
+body { min-height: 100svh; overflow: hidden; background: #050b18; }
+button, input, select { font: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #82eaff; outline-offset: 3px; }
+
+.preview-frame { position: relative; min-height: 100svh; overflow: hidden; background: #050b18; }
+quantum-logo-intro { position: absolute; inset: 0; }
+.preview-caption { position: absolute; z-index: 10; left: clamp(22px,5vw,58px); bottom: 24px; margin: 0; color: rgba(179,207,230,.3); font: 9px "DM Mono",monospace; letter-spacing: .16em; pointer-events: none; }
+.preview-caption span { padding: 0 5px; color: rgba(122,219,223,.55); }
+
+.preview-controls { position: absolute; z-index: 12; top: clamp(18px,3.5vh,34px); right: clamp(18px,3.4vw,42px); width: min(286px,calc(100vw - 36px)); padding: 11px 13px; border: 1px solid rgba(169,205,229,.14); border-radius: 7px; background: rgba(6,15,30,.78); box-shadow: 0 14px 48px rgba(0,0,0,.2); backdrop-filter: blur(14px); }
+.preview-controls:not(.is-collapsed) { padding: 15px 16px 13px; }
+.control-head { display: flex; min-height: 21px; align-items: center; justify-content: space-between; gap: 8px; }
+.control-kicker { margin: 0 0 13px; color: #8db4d3; font: 9px "DM Mono",monospace; letter-spacing: .15em; }
+.control-head .control-kicker { margin: 0; }
+.control-toggle { min-height: 26px; padding: 0 8px; border: 1px solid rgba(159,193,218,.24); border-radius: 4px; background: transparent; color: #c8dceb; font-size: 9px; cursor: pointer; }
+.control-toggle:hover { border-color: rgba(130,234,255,.58); color: #ecfbff; }
+.control-content[hidden] { display: none; }
+.control-content { padding-top: 12px; }
+.control-kicker span { color: #74ded3; }
+.control-actions { display: flex; gap: 8px; margin-bottom: 13px; }
+.control-button { min-height: 34px; padding: 0 13px; border: 1px solid rgba(112,207,225,.48); border-radius: 4px; background: rgba(36,113,156,.2); color: #e8f8ff; cursor: pointer; font-size: 11px; font-weight: 600; transition: background .2s,border-color .2s; }
+.control-button:hover { background: rgba(36,113,156,.36); border-color: rgba(130,234,255,.78); }
+.control-button--quiet { border-color: rgba(169,205,229,.22); background: transparent; color: #b8cde0; }
+.file-picker { display: grid; gap: 7px; color: #b8cde0; font-size: 10px; }
+.file-picker input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.file-picker__button { display: grid; min-height: 34px; place-items: center; border: 1px dashed rgba(135,194,224,.3); border-radius: 4px; color: #d2eaf7; cursor: pointer; }
+.file-picker__button:hover { border-color: rgba(130,234,255,.68); background: rgba(66,138,178,.1); }
+.drop-zone { padding: 10px; border: 1px dashed rgba(135,194,224,.3); border-radius: 5px; transition: border-color .2s,background .2s; }
+.drop-zone.is-dragging { border-color: #82eaff; background: rgba(69,153,190,.13); }
+.drop-zone-title { margin: 0 0 4px; color: #e2f3ff; font-size: 10px; font-weight: 700; }
+.drop-zone-note { margin: 0 0 8px; color: #9db5c8; font-size: 9px; }
+.drop-zone .file-picker { display: block; }
+.drop-zone .file-picker__button { min-height: 30px; }
+.uploaded-logo-preview { display: block; max-width: 100%; width: auto; height: auto; max-height: 58px; margin: 9px auto 1px; object-fit: contain; image-rendering: auto; }
+.uploaded-logo-preview[hidden] { display: none; }
+.logo-actions { display: flex; justify-content: space-between; gap: 7px; margin-top: 8px; }
+.logo-actions .control-button { min-height: 27px; padding-inline: 8px; font-size: 9px; }
+.logo-actions .control-button:disabled { opacity: .38; cursor: not-allowed; }
+.file-status { min-height: 13px; margin: 7px 0 12px; overflow: hidden; color: #78cfc9; font: 9px "DM Mono",monospace; text-overflow: ellipsis; white-space: nowrap; }
+.reduced-toggle, .performance-control { display: flex; min-height: 32px; align-items: center; gap: 9px; color: #b9cde0; font-size: 10px; cursor: pointer; }
+.reduced-toggle input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.toggle-track { position: relative; width: 29px; height: 16px; flex: none; border: 1px solid rgba(159,193,218,.32); border-radius: 99px; background: rgba(130,157,182,.16); pointer-events: none; transition: background .2s; }
+.toggle-track::after { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #aac6db; content: ""; transition: transform .2s,background .2s; }
+.reduced-toggle input:checked + .toggle-track { background: rgba(66,188,179,.34); }
+.reduced-toggle input:checked + .toggle-track::after { transform: translateX(13px); background: #81e4d5; }
+.reduced-toggle input:focus-visible + .toggle-track { outline: 2px solid #82eaff; outline-offset: 3px; }
+.performance-control { justify-content: space-between; cursor: default; }
+.performance-control select { min-height: 27px; padding: 0 23px 0 8px; border: 1px solid rgba(159,193,218,.24); border-radius: 4px; background: #0b1729; color: #d3e7f5; font-size: 10px; }
+.control-footnote { margin: 11px 0 0; color: rgba(170,194,215,.48); font-size: 9px; line-height: 1.5; }
+.motion-status,.fps-status { margin: 7px 0; color: rgba(174,202,224,.63); font: 9px "DM Mono",monospace; }
+.comparison-toggle { width: 100%; margin-top: 6px; }
+.logo-comparison { position: absolute; z-index: 11; right: clamp(18px,3.4vw,42px); bottom: clamp(58px,10vh,90px); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(520px,calc(100vw - 36px)); padding: 12px; border: 1px solid rgba(169,205,229,.19); border-radius: 7px; background: rgba(6,15,30,.92); box-shadow: 0 14px 48px rgba(0,0,0,.26); backdrop-filter: blur(14px); }
+.logo-comparison[hidden] { display: none; }
+.comparison-pane h2 { margin: 0 0 8px; color: #91b5ce; font: 8px "DM Mono",monospace; letter-spacing: .12em; }
+.comparison-pane>div { display: grid; min-height: 90px; max-height: 120px; place-items: center; overflow: hidden; border: 1px solid rgba(155,195,222,.1); background: rgba(255,255,255,.015); }
+.comparison-pane img { display: block; max-width: 100%; width: auto; height: auto; max-height: 110px; object-fit: contain; image-rendering: auto; }
+.comparison-pane img[hidden] { display: none; }
+.comparison-pane p { margin: 8px; color: rgba(197,219,237,.52); font-size: 9px; line-height: 1.5; text-align: center; }
+.comparison-final { padding: 8px; }
+.comparison-final span { color: #edf7ff; font-size: 18px; font-weight: 600; text-align: center; }
+.comparison-final b { color: #77dcd5; font-size: .6em; letter-spacing: .15em; }
+.comparison-final small { display: block; margin-top: 7px; color: #a8bfd1; font-size: 7px; letter-spacing: .12em; text-transform: uppercase; }
+.comparison-final span[hidden] { display: none; }
+
+@media (max-width:640px) {
+  .preview-controls { top: 14px; right: 14px; width: min(235px,calc(100vw - 28px)); padding: 9px 10px; }
+  .preview-controls:not(.is-collapsed) { padding: 11px; }
+  .control-kicker { margin-bottom: 8px; }
+  .control-actions { margin-bottom: 8px; }
+  .control-button { min-height: 31px; }
+  .file-picker__button { min-height: 30px; }
+  .file-status { margin: 5px 0 7px; }
+  .reduced-toggle, .performance-control { min-height: 28px; }
+  .control-footnote { display: none; }
+  .preview-caption { bottom: 14px; font-size: 8px; }
+  .logo-comparison { right: 14px; bottom: 48px; width: min(390px,calc(100vw - 28px)); }
+  .comparison-pane>div { min-height: 74px; }
+  .comparison-pane img { max-height: 84px; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+  .control-button, .toggle-track, .toggle-track::after { transition-duration: .01ms !important; }
+}

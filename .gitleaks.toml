@@ -1,0 +1,27 @@
+title = "MediNexus gitleaks config"
+
+[allowlist]
+  description = "Allow example placeholders and docs in example files."
+  paths = [
+    '''^backend/.env.example$''',
+    '''^backend/docs/.*''',
+    '''^.*README.*$'''
+  ]
+
+[[rules]]
+  id = "generic-api-key"
+  description = "Generic API key"
+  regex = '''(?i)(?:api[_-]?key|token|secret|password)[\s:=\"']+[A-Za-z0-9_\-]{8,}'''
+  tags = ["key", "secret"]
+
+[[rules]]
+  id = "jwt-secret"
+  description = "JWT secret-like value"
+  regex = '''(?i)jwt[_-]?(secret|token)[\s:=\"']+[A-Za-z0-9_\-]{16,}'''
+  tags = ["jwt", "secret"]
+
+[[rules]]
+  id = "private-key"
+  description = "Private key"
+  regex = '''-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----'''
+  tags = ["key", "private"]

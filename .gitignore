@@ -1,0 +1,51 @@
+# Python and environment files
+.__pycache__/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+.venv312/
+**/.venv/
+**/.venv312/
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.example
+!**/.env.*.example
+
+# Frontend build & dependency artifacts
+**/node_modules/
+**/.next/
+**/dev-build/
+**/out/
+
+# Cryptographic keys & certificates (never commit private material)
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+
+# editor / OS noise
+.DS_Store
+Thumbs.db
+
+# project data & encrypted PHI vault storage
+uploads/
+storage/
+backend/storage/
+**/medical_documents/
+*.db
+
+# database backups, encrypted archives and restore verification files
+database/backups/
+backups/
+*.dump
+*.dump.enc
+*.enc
+*.sql
+*.sql.gz
+*.backup
+temp_restore_*

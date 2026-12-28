@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050b18" />
+    <title>Quantum Pulse — MediQuantum AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./quantum-logo-intro.css" />
+  </head>
+  <body>
+    <main class="preview-frame">
+      <quantum-logo-intro id="quantum-intro" aria-label="Quantum Pulse MediQuantum AI logo animation"></quantum-logo-intro>
+      <aside class="preview-controls is-collapsed" aria-label="Animation preview controls">
+        <div class="control-head"><p class="control-kicker">STUDIO PREVIEW <span>·</span> 01</p><button class="control-toggle" id="controls-toggle" type="button" aria-expanded="false" aria-controls="control-content">Controls</button></div>
+        <div id="control-content" class="control-content" hidden>
+          <div class="control-actions">
+            <button class="control-button" id="play-toggle" type="button" aria-label="Pause animation" title="Pause or resume">Pause</button>
+            <button class="control-button control-button--quiet" id="replay" type="button" title="Replay animation">Replay</button>
+          </div>
+          <div class="drop-zone" id="logo-drop-zone">
+            <p class="drop-zone-title">Upload Logo</p>
+            <p class="drop-zone-note">Drop an image here or choose a file · max 5 MB</p>
+            <label class="file-picker">
+              <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" />
+              <span class="file-picker__button">Choose image</span>
+            </label>
+            <img id="uploaded-logo-preview" class="uploaded-logo-preview" alt="Selected logo preview" hidden />
+            <div class="logo-actions">
+              <button class="control-button control-button--quiet" id="remove-logo" type="button" disabled>Remove Logo</button>
+              <button class="control-button control-button--quiet" id="reset-logo" type="button">Reset Logo</button>
+            </div>
+          </div>
+          <p class="file-status" id="file-status" aria-live="polite">Official MediQuantum AI logo asset required for final logo verification.</p>
+          <p class="runtime-status" id="runtime-status" aria-live="polite">Animation status: playing</p>
+          <label class="reduced-toggle"><input id="reduced-motion" type="checkbox" /><span class="toggle-track" aria-hidden="true"></span><span>Reduced motion</span></label>
+          <label class="performance-control" for="performance"><span>Particle density</span><select id="performance"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low power</option></select></label>
+          <p class="motion-status" id="motion-status">Reduced motion: off</p>
+          <p class="fps-status" id="fps-status">Measured preview rate: waiting for sample</p>
+          <button class="control-button control-button--quiet comparison-toggle" id="compare-toggle" type="button" aria-expanded="false" aria-controls="logo-comparison">Show logo comparison</button>
+          <p class="control-footnote">Logo image stays local to this browser preview.</p>
+        </div>
+      </aside>
+      <section id="logo-comparison" class="logo-comparison" aria-label="Development logo comparison" hidden>
+        <div class="comparison-pane"><h2>REFERENCE LOGO</h2><div><img id="comparison-reference" alt="Uploaded original logo reference" hidden /><p id="comparison-empty">Official MediQuantum AI logo asset required.</p></div></div>
+        <div class="comparison-pane"><h2>ANIMATED FINAL LOGO</h2><div id="comparison-final" class="comparison-final"><img id="comparison-final-image" alt="Animated final logo image" hidden /><span id="comparison-wordmark">MediQuantum <b>AI</b><small>personal healthcare intelligence</small></span></div></div>
+      </section>
+      <p class="preview-caption">QUANTUM PULSE <span>—</span> MEDIQUANTUM AI</p>
+    </main>
+    <script type="module" src="./src/preview.js"></script>
+  </body>
+</html>

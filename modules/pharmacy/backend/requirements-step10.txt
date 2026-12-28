@@ -1,0 +1,6 @@
+# already in most FastAPI projects; listed for the tests
+fastapi
+sqlalchemy>=2.0
+pydantic>=2
+pytest
+httpx

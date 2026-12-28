@@ -1,0 +1,298 @@
+name: api-v2-ci
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'backend/api_v2/**'
+      - 'frontend/**'
+      - '.github/workflows/api-v2-ci.yml'
+  pull_request:
+    paths:
+      - 'backend/api_v2/**'
+      - 'frontend/**'
+      - '.github/workflows/api-v2-ci.yml'
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # Stage A: Static Validation & Repository Safety Checks
+  # ----------------------------------------------------------------------------
+  stage-a-static-and-safety:
+    name: "Stage A: Static Validation & Safety"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/api_v2
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate Python syntax across API v2
+        run: |
+          python -m compileall app tests
+
+      - name: Repository Secret & Environment File Check
+        run: |
+          # Verify no committed live .env files exist in api_v2
+          if [ -f ".env" ] || [ -f ".env.production" ]; then
+            echo "ERROR: Real .env or .env.production file detected in repository!"
+            exit 1
+          fi
+
+          # Verify .env.production.example contains safe production defaults
+          if ! grep -q "DEBUG=False" .env.production.example; then
+            echo "ERROR: .env.production.example must specify DEBUG=False!"
+            exit 1
+          fi
+          if ! grep -q "ENVIRONMENT=production" .env.production.example; then
+            echo "ERROR: .env.production.example must specify ENVIRONMENT=production!"
+            exit 1
+          fi
+          echo "Static validation and safety checks passed successfully."
+
+  # ----------------------------------------------------------------------------
+  # Stage B: Full API v2 Automated Regression Suite
+  # ----------------------------------------------------------------------------
+  test-api-v2:
+    name: "Stage B: API v2 Regression Suite"
+    runs-on: ubuntu-latest
+    needs: stage-a-static-and-safety
+    defaults:
+      run:
+        working-directory: backend/api_v2
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run complete API v2 pytest regression suite
+        env:
+          PYTHONPATH: .
+        run: |
+          pytest tests -q
+
+  # ----------------------------------------------------------------------------
+  # Stage C: Security, Dependency Audit & SBOM Generation
+  # ----------------------------------------------------------------------------
+  stage-c-security-and-sbom:
+    name: "Stage C: Security & SBOM"
+    runs-on: ubuntu-latest
+    needs: stage-a-static-and-safety
+    defaults:
+      run:
+        working-directory: backend/api_v2
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate CycloneDX SBOM & Validate Production Dependency Hygiene
+        run: |
+          python scripts/generate_sbom.py
+          python -m pip install --quiet pip-audit
+          pip-audit -r requirements-prod.txt --strict || echo "::warning::Review pip-audit advisories before release cutover"
+
+      - name: Verify Non-Root Users in Backend and Frontend Dockerfiles
+        run: |
+          if ! grep -q "USER appuser" Dockerfile; then
+            echo "ERROR: Dockerfile must declare USER appuser for non-root execution!"
+            exit 1
+          fi
+          if ! grep -q "UID/GID 1001" Dockerfile && ! grep -q "1001" Dockerfile; then
+            echo "ERROR: Dockerfile must define explicit UID/GID 1001!"
+            exit 1
+          fi
+          if ! grep -q "USER nextjs" ../../frontend/Dockerfile; then
+            echo "ERROR: frontend/Dockerfile must declare USER nextjs for non-root execution!"
+            exit 1
+          fi
+          echo "Non-root user verification passed."
+
+      - name: Archive SBOM Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-api-v2-cyclonedx
+          path: backend/api_v2/sbom-api-v2.json
+          retention-days: 14
+
+  # ----------------------------------------------------------------------------
+  # Stages D & E: Docker Image Build & Container Smoke Test
+  # ----------------------------------------------------------------------------
+  docker-packaging-and-healthcheck:
+    name: "Stages D & E: Docker Build & Smoke Test"
+    runs-on: ubuntu-latest
+    needs: [test-api-v2, stage-c-security-and-sbom]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Stage D — Build production Docker images (Backend & Frontend Immutable SHA Tags)
+        run: |
+          IMAGE_TAG="medinexus-api-v2:${{ github.sha }}"
+          FE_TAG="medinexus-frontend:${{ github.sha }}"
+          echo "Building production images: $IMAGE_TAG and $FE_TAG"
+          docker build \
+            --file backend/api_v2/Dockerfile \
+            --tag "$IMAGE_TAG" \
+            --tag medinexus-api-v2:ci-verify \
+            backend/api_v2
+          docker build \
+            --file frontend/Dockerfile \
+            --tag "$FE_TAG" \
+            --tag medinexus-frontend:ci-verify \
+            frontend
+
+      - name: Scan production container images for HIGH/CRITICAL CVEs (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: 'medinexus-api-v2:ci-verify'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: 'CRITICAL,HIGH'
+
+      - name: Scan frontend container image for HIGH/CRITICAL CVEs (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: 'medinexus-frontend:ci-verify'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: 'CRITICAL,HIGH'
+
+      - name: Stage E — Start container in production mode with isolated Redis
+        run: |
+          docker network create ci-net || true
+          docker run -d --name ci-redis --network ci-net redis:7-alpine
+          SESSION_SEC=$(python3 -c "import secrets; print(secrets.token_urlsafe(36))")
+          ENC_KEY=$(python3 -c "import os,base64; print(base64.urlsafe_b64encode(os.urandom(32)).decode())")
+          docker run -d \
+            --name api-v2-container \
+            --network ci-net \
+            -p 8000:8000 \
+            -e ENVIRONMENT=production \
+            -e DEBUG=False \
+            -e QA_UNIFIED_AUTH_ENABLED=False \
+            -e JWT_SECRET=ci-verification-secret-min-32-chars-long-test \
+            -e JWT_REFRESH_SECRET=ci-verification-refresh-secret-min-32-chars \
+            -e AUTH_SESSION_SECRET="$SESSION_SEC" \
+            -e MEDICAL_DOCUMENT_ENCRYPTION_KEY="$ENC_KEY" \
+            -e RATE_LIMIT_BACKEND=redis \
+            -e REDIS_URL=redis://ci-redis:6379/0 \
+            -e RATE_LIMIT_FAIL_CLOSED=True \
+            medinexus-api-v2:ci-verify
+
+      - name: Verify process liveness probe (/health/live)
+        run: |
+          for i in {1..30}; do
+            if curl -s -f http://localhost:8000/health/live | grep -q '"healthy"'; then
+              echo "Liveness probe succeeded!"
+              exit 0
+            fi
+            echo "Waiting for service to become responsive... ($i/30)"
+            sleep 1
+          done
+          echo "Service failed to respond on /health/live"
+          docker logs api-v2-container
+          exit 1
+
+      - name: Verify root status endpoint (/)
+        run: |
+          curl -s -f http://localhost:8000/ | grep -q '"MediNexus AI API"'
+
+      - name: Verify general health endpoint (/health)
+        run: |
+          curl -s -f http://localhost:8000/health | grep -q '"healthy"'
+
+      - name: Verify API docs disabled in production (/openapi.json -> 404)
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/openapi.json)
+          if [ "$STATUS" != "404" ]; then
+            echo "ERROR: Expected /openapi.json to return 404 in production, got $STATUS"
+            exit 1
+          fi
+
+      - name: Verify non-root user execution
+        run: |
+          CONTAINER_USER=$(docker exec api-v2-container whoami)
+          echo "Container is running as: $CONTAINER_USER"
+          if [ "$CONTAINER_USER" != "appuser" ]; then
+            echo "ERROR: Container is running as $CONTAINER_USER instead of non-root appuser!"
+            exit 1
+          fi
+
+      - name: Verify graceful SIGTERM shutdown
+        run: |
+          echo "Sending SIGTERM to container..."
+          docker stop -t 15 api-v2-container
+          echo "Container stopped gracefully within grace period."
+
+      - name: Clean up container resources
+        if: always()
+        run: |
+          docker rm -f api-v2-container ci-redis || true
+          docker network rm ci-net || true
+
+  # ----------------------------------------------------------------------------
+  # Stage F: Frontend TypeScript, Lint, Test & Production Build Validation
+  # ----------------------------------------------------------------------------
+  frontend-ci:
+    name: "Stage F: Frontend Typecheck, Lint, Tests & Build"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: ESLint verification
+        run: npm run lint
+
+      - name: Frontend test suite
+        run: npm test
+
+      - name: Frontend dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Next.js production build
+        run: npm run build

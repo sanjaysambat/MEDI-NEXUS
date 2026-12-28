@@ -1,0 +1,117 @@
+# ==============================================================================
+# MediNexus AI API v2 - Production-like Local Validation Compose File
+# FILE: docker-compose.production.yml
+# ==============================================================================
+# IMPORTANT SAFETY RULES:
+# 1. This file is intended ONLY for local production-like container verification.
+# 2. Database migrations are NEVER automatically executed by this container.
+# 3. Existing PostgreSQL databases are NEVER overwritten, modified, or dropped.
+# 4. Supply credentials via environment variables or .env.production.
+# ==============================================================================
+
+version: '3.8'
+
+services:
+  # ----------------------------------------------------------------------------
+  # MediNexus AI API v2 Production Service
+  # ----------------------------------------------------------------------------
+  api_v2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: medinexus-api-v2:2.0.0-rc1
+    container_name: medinexus-api-v2-prod
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      - ENVIRONMENT=production
+      - DEBUG=False
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DATABASE_URL=${DATABASE_URL:-postgresql+asyncpg://${POSTGRES_USER:-medinexus_app}:${POSTGRES_PASSWORD}@${POSTGRES_SERVER:-db_sandbox}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-medinexus_sandbox}}
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required in production}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required in production}
+      - AUTH_SESSION_SECRET=${AUTH_SESSION_SECRET:?AUTH_SESSION_SECRET is required in production}
+      - MEDICAL_DOCUMENT_ENCRYPTION_KEY=${MEDICAL_DOCUMENT_ENCRYPTION_KEY:?MEDICAL_DOCUMENT_ENCRYPTION_KEY is required in production}
+      - RATE_LIMIT_BACKEND=${RATE_LIMIT_BACKEND:-redis}
+      - REDIS_URL=${REDIS_URL:-redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@redis:6379/0}
+      - RATE_LIMIT_FAIL_CLOSED=${RATE_LIMIT_FAIL_CLOSED:-True}
+      - QA_UNIFIED_AUTH_ENABLED=False
+      - ENABLE_HSTS=True
+      - IS_HTTPS=True
+      - CORS_ORIGINS=${CORS_ORIGINS:-["https://app.medinexus.health"]}
+      - SLOW_REQUEST_THRESHOLD_MS=1000.0
+      - ENABLE_SECURITY_HEADERS=True
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - medinexus_v2_network
+
+  # ----------------------------------------------------------------------------
+  # Shared Redis Store for Multi-Worker Production Rate Limiting
+  # ----------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: medinexus-v2-redis
+    restart: unless-stopped
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--requirepass",
+        "${REDIS_PASSWORD:?REDIS_PASSWORD is required}",
+        "--protected-mode",
+        "yes"
+      ]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=${REDIS_PASSWORD} redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - medinexus_v2_network
+
+  # ----------------------------------------------------------------------------
+  # Optional Local Isolated PostgreSQL Sandbox (Optional)
+  # NOTE: Completely separated from live PostgreSQL.
+  # Host port mapped to 5433 (not 5432) to prevent accidental clash with host DB.
+  # ----------------------------------------------------------------------------
+  db_sandbox:
+    image: postgres:16-alpine
+    container_name: medinexus-v2-db-sandbox
+    restart: unless-stopped
+    profiles:
+      - with-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-medinexus_sandbox}
+      POSTGRES_USER: ${POSTGRES_USER:-medinexus_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sandbox_secure_pass_123}
+    ports:
+      - "5433:5432"
+    volumes:
+      - medinexus_v2_sandbox_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-medinexus_app} -d ${POSTGRES_DB:-medinexus_sandbox}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - medinexus_v2_network
+
+networks:
+  medinexus_v2_network:
+    name: medinexus_v2_prod_network
+    driver: bridge
+
+volumes:
+  medinexus_v2_sandbox_pgdata:
+    name: medinexus_v2_sandbox_pgdata

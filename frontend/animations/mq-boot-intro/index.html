@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MQ Boot Intro</title>
+    <meta name="description" content="MediQuantum boot intro animation" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="scene">
+      <div class="bg-glow bg-glow--one"></div>
+      <div class="bg-glow bg-glow--two"></div>
+
+      <div id="particles" class="particle-layer" aria-hidden="true"></div>
+
+      <header class="hud">
+        <span class="hud__label">MQ BOOT</span>
+        <span class="hud__status" id="statusText">INITIALIZING</span>
+      </header>
+
+      <main class="intro-panel">
+        <div class="orbital-ring orbital-ring--outer"></div>
+        <div class="orbital-ring orbital-ring--inner"></div>
+
+        <div class="logo-core">
+          <div class="logo-core__pulse"></div>
+          <div class="logo-core__mark">MQ</div>
+        </div>
+
+        <div class="brand-block">
+          <p class="eyebrow">MEDIQUANTUM</p>
+          <h1>MediQuantum <span>AI</span></h1>
+          <p class="tagline">Healthcare intelligence boot sequence</p>
+        </div>
+
+        <div class="progress-wrap" aria-label="Loading progress">
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-bar__fill"></div>
+          </div>
+          <div class="progress-meta">
+            <span>Loading care systems</span>
+            <span id="progressValue">0%</span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

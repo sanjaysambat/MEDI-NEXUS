@@ -1,0 +1,60 @@
+# ==============================================================================
+# MediNexus AI API v2 - Production Docker Ignore File
+# Prevents sensitive files, test artifacts, and caches from entering image layers
+# ==============================================================================
+
+# Git & Version Control
+.git/
+.gitignore
+.gitleaks.toml
+.github/
+
+# Python Bytecode & Runtime Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.ruff_cache/
+.mypy_cache/
+
+# Virtual Environments
+.venv/
+.venv312/
+venv/
+env/
+ENV/
+
+# Testing & Coverage Artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+test.db
+medinexus_local.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment Files & Secrets (NEVER package secrets into images)
+.env
+.env.local
+.env.*
+!.env.example
+!.env.production.example
+
+# IDE & Editor Configurations
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Logs, Dumps & Scratch
+*.log
+*.pid
+scratch/
+tmp/
+backups/
+uploads/

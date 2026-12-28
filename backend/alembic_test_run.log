@@ -1,0 +1,149 @@
+RETURNCODE: 1
+STDOUT:
+
+STDERR:
+Traceback (most recent call last):
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 605, in _prepare_and_execute
+    self._rows = deque(await prepared_stmt.fetch(*parameters))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\asyncpg\prepared_stmt.py", line 177, in fetch
+    data = await self.__bind_execute(args, 0, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\asyncpg\prepared_stmt.py", line 268, in __bind_execute
+    data, status, _ = await self.__do_execute(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\asyncpg\prepared_stmt.py", line 257, in __do_execute
+    return await executor(protocol)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "asyncpg/protocol/protocol.pyx", line 197, in bind_execute
+    return await waiter
+asyncpg.exceptions.StringDataRightTruncationError: value too long for type character varying(32)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\engine\base.py", line 1946, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\engine\default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 656, in execute
+    await_(self._prepare_and_execute(operation, parameters))
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\util\concurrency.py", line 167, in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\util\concurrency.py", line 205, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 618, in _prepare_and_execute
+    self._handle_exception(error)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 568, in _handle_exception
+    self._adapt_connection._handle_exception(error)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 847, in _handle_exception
+    super()._handle_exception(error)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 412, in _handle_exception
+    self._handle_exception_no_connection(self.dbapi, error)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 840, in _handle_exception_no_connection
+    raise translated_error from error
+sqlalchemy.dialects.postgresql.asyncpg.AsyncAdapt_asyncpg_dbapi.Error: value too long for type character varying(32)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\__main__.py", line 4, in <module>
+    main(prog="alembic")
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\config.py", line 1039, in main
+    CommandLine(prog=prog).main(argv=argv)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\config.py", line 1029, in main
+    self.run_cmd(cfg, options)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\config.py", line 963, in run_cmd
+    fn(
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\command.py", line 487, in upgrade
+    script.run_env()
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\script\base.py", line 550, in run_env
+    util.load_python_file(self.dir, "env.py")
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\util\pyfiles.py", line 114, in load_python_file
+    module = load_module_py(module_id, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\util\pyfiles.py", line 132, in load_module_py
+    spec.loader.exec_module(module)  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\alembic\env.py", line 31, in <module>
+    asyncio.run(_online())
+  File "C:\Users\sanju\AppData\Local\Programs\Python\Python312\Lib\asyncio\runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\AppData\Local\Programs\Python\Python312\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\AppData\Local\Programs\Python\Python312\Lib\asyncio\base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\alembic\env.py", line 22, in _online
+    await c.run_sync(_run)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py", line 907, in run_sync
+    return await greenlet_spawn(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\util\concurrency.py", line 212, in greenlet_spawn
+    result = context.switch(value)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\alembic\env.py", line 16, in _run
+    context.run_migrations()
+  File "<string>", line 8, in run_migrations
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\runtime\environment.py", line 970, in run_migrations
+    self.get_context().run_migrations(**kw)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\runtime\migration.py", line 623, in run_migrations
+    head_maintainer.update_to_step(step)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\runtime\migration.py", line 809, in update_to_step
+    self._update_version(from_, to_)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\runtime\migration.py", line 744, in _update_version
+    ret = self.context.impl._exec(
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\alembic\ddl\impl.py", line 252, in _exec
+    return conn.execute(construct, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\engine\base.py", line 1451, in execute
+    return meth(
+           ^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\sql\elements.py", line 533, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\engine\base.py", line 1671, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\engine\base.py", line 1825, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\engine\base.py", line 1965, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\engine\base.py", line 2335, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\engine\base.py", line 1946, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\engine\default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 656, in execute
+    await_(self._prepare_and_execute(operation, parameters))
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\util\concurrency.py", line 167, in await_
+    return current.parent.switch(awaitable)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\util\concurrency.py", line 205, in greenlet_spawn
+    value = await result
+            ^^^^^^^^^^^^
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 618, in _prepare_and_execute
+    self._handle_exception(error)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 568, in _handle_exception
+    self._adapt_connection._handle_exception(error)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 847, in _handle_exception
+    super()._handle_exception(error)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\connectors\asyncio.py", line 412, in _handle_exception
+    self._handle_exception_no_connection(self.dbapi, error)
+  File "C:\Users\sanju\Documents\medinexus-ai(2)\medinexus-ai(1)\medinexus-ai\medinexus-ai\backend\.venv312\Lib\site-packages\sqlalchemy\dialects\postgresql\asyncpg.py", line 840, in _handle_exception_no_connection
+    raise translated_error from error
+sqlalchemy.exc.DBAPIError: (sqlalchemy.dialects.postgresql.asyncpg.Error) value too long for type character varying(32)
+[SQL: UPDATE alembic_version SET version_num='0010_clinical_and_ehr_consolidation' WHERE alembic_version.version_num = '0009_step17_analytics']
+(Background on this error at: https://sqlalche.me/e/21/dbapi)
+

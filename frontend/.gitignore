@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+.turbo
+coverage
+*.db
+.env*.local
+.env
+next-env.d.ts

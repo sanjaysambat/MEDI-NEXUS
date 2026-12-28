@@ -1,0 +1,45 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+export type AuthRole = "PATIENT" | "DOCTOR" | "HOSPITAL_ADMIN" | "LAB_ADMIN" | "PHARMACY_ADMIN" | "INSURANCE_AGENT" | "SYSTEM_ADMIN";
+
+export type AuthUser = {
+  id: string;
+  email: string;
+  fullName: string;
+  role: AuthRole;
+  emailVerified: boolean;
+};
+
+export type AuthSession = {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: string;
+  user: AuthUser;
+};
+
+type AuthStore = {
+  session: AuthSession | null;
+  setSession: (session: AuthSession) => void;
+  clearSession: () => void;
+};
+
+export const useAuthStore = create<AuthStore>()(
+  persist(
+    (set) => ({
+      session: null,
+      setSession: (session) => set({ session }),
+      clearSession: () => set({ session: null }),
+    }),
+    { name: "medinexus-auth" },
+  ),
+);
+
+export function roleToDashboardPath(role?: string): string {
+  const normalized = (role ?? "").toUpperCase();
+  if (normalized === "DOCTOR") return "/doctor/dashboard";
+  if (normalized === "LAB_ADMIN") return "/laboratory/dashboard";
+  if (normalized === "PHARMACY_ADMIN") return "/pharmacy/dashboard";
+  return "/patient/dashboard";
+}
+

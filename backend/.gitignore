@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.db
+*.pyc
+.pytest_cache/
+.venv/
+uploads/*
+!uploads/.gitkeep
+backups/

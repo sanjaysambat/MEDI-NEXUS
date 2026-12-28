@@ -1,0 +1,76 @@
+# ==============================================================================
+# MediNexus AI API v2 - Reference Prometheus & Alertmanager Rules (Template)
+# FILE: deploy/observability/prometheus-alerts.example.yml
+# NOTE: No Prometheus/Alertmanager server is provisioned on the staging host.
+#       Apply to your production monitoring stack after configuring /health and
+#       external exporter targets (PostgreSQL, Redis 7 Sentinel, Nginx, Backups).
+# ==============================================================================
+
+groups:
+  - name: medinexus_api_v2_availability
+    rules:
+      - alert: MediNexusApiReadinessDown
+        expr: probe_success{job="medinexus-health-ready"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: medinexus-api-v2
+        annotations:
+          summary: "MediNexus API v2 readiness probe failing"
+          description: "GET /health/ready failed for > 1 minute (PostgreSQL connectivity or startup issue)."
+
+      - alert: MediNexusHigh5xxRate
+        expr: |
+          sum(rate(http_requests_total{service="medinexus-api-v2",status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(http_requests_total{service="medinexus-api-v2"}[5m])), 1)
+          > 0.02
+        for: 5m
+        labels:
+          severity: critical
+          service: medinexus-api-v2
+        annotations:
+          summary: "MediNexus API v2 HTTP 5xx error ratio above 2%"
+          description: "5xx error rate exceeded 2% over 5 minutes; inspect structured JSON logs by request_id."
+
+      - alert: MediNexusHighRequestLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{service="medinexus-api-v2"}[5m])) by (le)) > 1.5
+        for: 5m
+        labels:
+          severity: warning
+          service: medinexus-api-v2
+        annotations:
+          summary: "MediNexus API v2 p95 latency > 1.5s"
+          description: "Check slow-request warnings in JSON logs and PostgreSQL connection pool saturation."
+
+  - name: medinexus_security_and_infra
+    rules:
+      - alert: MediNexusAuthFailureSpike
+        expr: increase(medinexus_auth_failures_total[5m]) > 50
+        for: 2m
+        labels:
+          severity: warning
+          service: medinexus-auth
+        annotations:
+          summary: "Elevated authentication failures detected"
+          description: "Auth failures exceeded 50 in 5 minutes; review rate-limiter and lockout events."
+
+      - alert: MediNexusRedisSentinelQuorumLost
+        expr: redis_sentinel_masters_status{master="medinexus-ratelimit"} != 0
+        for: 1m
+        labels:
+          severity: critical
+          service: medinexus-redis
+        annotations:
+          summary: "Redis Sentinel quorum or master unavailable"
+          description: "Production fail-closed rate limiting will return HTTP 503 on auth endpoints until Redis recovers."
+
+      - alert: MediNexusPostgresBackupStale
+        expr: (time() - medinexus_last_verified_pg_backup_timestamp_seconds) > 93600
+        for: 15m
+        labels:
+          severity: critical
+          service: medinexus-backup
+        annotations:
+          summary: "PostgreSQL verified backup older than 26 hours"
+          description: "Automated pg_dump + restore smoke verification has not succeeded in the last 26 hours."
